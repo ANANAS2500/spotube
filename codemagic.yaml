@@ -21,6 +21,8 @@ workflows:
       - name: Build unsigned app
         script: |
           export PATH="$HOME/.cargo/bin:$PATH"
+          unset CARGO_TARGET_DIR
+          rm -rf composeApp/target
           xcodebuild \
             -workspace iosApp/iosApp.xcworkspace \
             -scheme iosApp \
