@@ -6,8 +6,15 @@ workflows:
     environment:
       java: 17
     scripts:
+      - name: Install Rust for iOS
+        script: |
+          curl --proto '=https' --tlsv1.2 -sSf https://rustup.rs | sh -s -- -y
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rustup target add aarch64-apple-ios
       - name: Build Compose iOS framework
-        script: ./gradlew :composeApp:linkReleaseFrameworkIosArm64
+        script: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          ./gradlew :composeApp:linkReleaseFrameworkIosArm64
       - name: Install CocoaPods (if used)
         script: |
           cd iosApp
