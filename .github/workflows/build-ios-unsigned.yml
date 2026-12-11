@@ -1,0 +1,48 @@
+name: Build unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build Compose iOS framework
+        run: ./gradlew :composeApp:linkReleaseFrameworkIosArm64
+
+      - name: Install CocoaPods (if used)
+        working-directory: iosApp
+        run: |
+          if [ -f Podfile ]; then
+            pod install
+          fi
+
+      - name: Archive unsigned app
+        working-directory: iosApp
+        run: |
+          if ls *.xcworkspace 1> /dev/null 2>&1; then
+            WS=$(ls -d *.xcworkspace | head -n 1)
+            xcodebuild -workspace "$WS" -scheme iosApp -configuration Release -sdk iphoneos -archivePath "$PWD/build/Spotube.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          else
+            PROJ=$(ls -d *.xcodeproj | head -n 1)
+            xcodebuild -project "$PROJ" -scheme iosApp -configuration Release -sdk iphoneos -archivePath "$PWD/build/Spotube.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          fi
+
+      - name: Pack .ipa
+        working-directory: iosApp/build
+        run: |
+          mkdir -p Payload
+          cp -r Spotube.xcarchive/Products/Applications/*.app Payload/
+          zip -r Spotube-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spotube-unsigned-ipa
+          path: iosApp/build/Spotube-unsigned.ipa
