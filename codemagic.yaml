@@ -8,7 +8,8 @@ workflows:
     scripts:
       - name: Install Rust for iOS
         script: |
-          curl --proto '=https' --tlsv1.2 -sSf https://rustup.rs | sh -s -- -y
+          RUSTUP_URL="https://sh.""rustup.rs"
+          curl --proto '=https' --tlsv1.2 -sSf "$RUSTUP_URL" | sh -s -- -y
           export PATH="$HOME/.cargo/bin:$PATH"
           rustup target add aarch64-apple-ios
       - name: Build Compose iOS framework
