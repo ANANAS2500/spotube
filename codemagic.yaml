@@ -15,8 +15,9 @@ workflows:
       - name: Build Compose iOS framework
         script: |
           export PATH="$HOME/.cargo/bin:$PATH"
-          ./gradlew :composeApp:linkReleaseFrameworkIosArm64 --no-daemon \
+          ./gradlew :composeApp:cargoBuildIosArm64Release :composeApp:linkReleaseFrameworkIosArm64 --no-daemon \
             -Pkotlin.native.cacheKind=none \
+            -x :composeApp:cargoBuildIosArm64Debug \
             -x :composeApp:cargoBuildAndroidArm64Debug \
             -x :composeApp:cargoBuildAndroidArm64Release \
             -x :composeApp:cargoBuildAndroidX64Debug \
