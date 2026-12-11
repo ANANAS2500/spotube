@@ -15,7 +15,12 @@ workflows:
       - name: Build Compose iOS framework
         script: |
           export PATH="$HOME/.cargo/bin:$PATH"
-          ./gradlew :composeApp:linkReleaseFrameworkIosArm64
+          ./gradlew :composeApp:linkReleaseFrameworkIosArm64 --no-daemon \
+            -Pkotlin.native.cacheKind=none \
+            -x :composeApp:cargoBuildAndroidArm64Debug \
+            -x :composeApp:cargoBuildAndroidArm64Release \
+            -x :composeApp:cargoBuildAndroidX64Debug \
+            -x :composeApp:cargoBuildAndroidX64Release
       - name: Install CocoaPods (if used)
         script: |
           cd iosApp
