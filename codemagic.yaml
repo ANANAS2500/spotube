@@ -1,0 +1,34 @@
+workflows:
+  ios-unsigned:
+    name: Build unsigned iOS IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      java: 17
+    scripts:
+      - name: Build Compose iOS framework
+        script: ./gradlew :composeApp:linkReleaseFrameworkIosArm64
+      - name: Install CocoaPods (if used)
+        script: |
+          cd iosApp
+          if [ -f Podfile ]; then
+            pod install
+          fi
+      - name: Archive unsigned app
+        script: |
+          cd iosApp
+          if ls *.xcworkspace 1> /dev/null 2>&1; then
+            WS=$(ls -d *.xcworkspace | head -n 1)
+            xcodebuild -workspace "$WS" -scheme iosApp -configuration Release -sdk iphoneos -archivePath "$PWD/build/Spotube.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          else
+            PROJ=$(ls -d *.xcodeproj | head -n 1)
+            xcodebuild -project "$PROJ" -scheme iosApp -configuration Release -sdk iphoneos -archivePath "$PWD/build/Spotube.xcarchive" archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          fi
+      - name: Pack .ipa
+        script: |
+          cd iosApp/build
+          mkdir -p Payload
+          cp -r Spotube.xcarchive/Products/Applications/*.app Payload/
+          zip -r Spotube-unsigned.ipa Payload
+    artifacts:
+      - iosApp/build/Spotube-unsigned.ipa
