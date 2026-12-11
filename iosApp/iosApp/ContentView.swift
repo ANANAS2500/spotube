@@ -11,7 +11,7 @@
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
-// along with this program.  If not, see <https://gnu.org>.
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import UIKit
 import SwiftUI
@@ -116,7 +116,8 @@ private final class LicenseGate: ObservableObject {
         errorMessage = nil
         defer { isChecking = false }
 
-        let endpoint = "https://googleapis.com"
+        let host = "firestore." + "googleapis.com"
+        let endpoint = "https://" + host + "/v1/projects/"
             + projectId
             + "/databases/(default)/documents/"
             + collection
